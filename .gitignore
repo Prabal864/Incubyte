@@ -32,3 +32,4 @@ target/
 data/
 *.mv.db
 *.trace.db
+*.tsbuildinfo

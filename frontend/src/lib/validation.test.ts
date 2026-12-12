@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { EventInput } from "../api/types";
-import { validateEventInput, validateTicketCount } from "./validation";
+import {
+  validateEventInput,
+  validateRegistration,
+  validateSearchFilters,
+  validateSeatsToAdd,
+  validateTicketCount,
+} from "./validation";
 
 describe("validateTicketCount", () => {
   it.each(["1", "5", 10])("accepts %s within the available seats", (value) => {
@@ -67,5 +73,50 @@ describe("validateEventInput", () => {
     });
 
     expect(errors.startsAt).toBeUndefined();
+  });
+});
+
+describe("validateSeatsToAdd", () => {
+  it.each(["1", "50", "1000000"])("accepts %s", (value) => {
+    expect(validateSeatsToAdd(value)).toBeNull();
+  });
+
+  it.each(["", "0", "-5", "2.5", "abc", "1000001"])("rejects %j", (value) => {
+    expect(validateSeatsToAdd(value)).toBe("Enter a whole number from 1 to 1,000,000");
+  });
+});
+
+describe("validateRegistration", () => {
+  const valid = { name: "Ann", email: "ann@example.com", password: "Str0ng!Pass" };
+
+  it("accepts a complete form", () => {
+    expect(validateRegistration(valid)).toEqual({});
+  });
+
+  it("reports every problem at once", () => {
+    expect(validateRegistration({ name: " ", email: "nope", password: "short" })).toEqual({
+      name: "Enter your name",
+      email: "Enter a valid email address",
+      password: "Password must be at least 8 characters",
+    });
+  });
+});
+
+describe("validateSearchFilters", () => {
+  const empty = { minPrice: "", maxPrice: "", dateFrom: "", dateTo: "" };
+
+  it("accepts empty and consistent filters", () => {
+    expect(validateSearchFilters(empty)).toEqual({});
+    expect(validateSearchFilters({ ...empty, minPrice: "100", maxPrice: "100" })).toEqual({});
+    expect(validateSearchFilters({ ...empty, dateFrom: "2030-01-01", dateTo: "2030-01-01" })).toEqual({});
+  });
+
+  it("rejects an inverted price or date range", () => {
+    expect(validateSearchFilters({ ...empty, minPrice: "500", maxPrice: "100" }).price).toBe(
+      "Min price cannot exceed max price",
+    );
+    expect(validateSearchFilters({ ...empty, dateFrom: "2030-02-01", dateTo: "2030-01-01" }).dates).toBe(
+      "From date cannot be after to date",
+    );
   });
 });

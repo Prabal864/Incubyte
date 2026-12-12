@@ -21,9 +21,10 @@ function renderRegister() {
 }
 
 async function fill(name: string, email: string, password: string) {
-  await userEvent.type(screen.getByLabelText("Name"), name);
-  await userEvent.type(screen.getByLabelText("Email"), email);
-  await userEvent.type(screen.getByLabelText("Password"), password);
+  // user-event rejects empty strings, so only type into the fields that have a value.
+  if (name) await userEvent.type(screen.getByLabelText("Name"), name);
+  if (email) await userEvent.type(screen.getByLabelText("Email"), email);
+  if (password) await userEvent.type(screen.getByLabelText("Password"), password);
   await userEvent.click(screen.getByRole("button", { name: "Create account" }));
 }
 
