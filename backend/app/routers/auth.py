@@ -33,9 +33,8 @@ def register(
     settings: Settings = Depends(get_app_settings),
     clock: Clock = Depends(get_clock),
 ) -> TokenResponse:
-    user = AuthService(db).register(
-        email=payload.email, password=payload.password, name=payload.name
-    )
+    service = AuthService(db, password_rounds=settings.bcrypt_rounds)
+    user = service.register(email=payload.email, password=payload.password, name=payload.name)
     return _issue_token(user, settings, clock)
 
 

@@ -17,7 +17,7 @@ def _seed_admin(settings: Settings, database: Database) -> None:
     if not (settings.admin_email and settings.admin_password):
         return
     with database.session_factory() as session:
-        AuthService(session).ensure_admin(
+        AuthService(session, password_rounds=settings.bcrypt_rounds).ensure_admin(
             email=settings.admin_email,
             password=settings.admin_password,
             name=settings.admin_name,

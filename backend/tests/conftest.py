@@ -39,7 +39,8 @@ def clock() -> FixedClock:
 def settings(tmp_path) -> Settings:
     return Settings(
         database_url=f"sqlite:///{tmp_path / 'test.db'}",
-        jwt_secret="test-secret-that-is-long-enough",
+        jwt_secret="test-secret-that-is-at-least-32-bytes-long",
+        bcrypt_rounds=4,
         admin_email="admin@example.com",
         admin_password="Admin@12345",
         admin_name="Admin",

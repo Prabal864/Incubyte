@@ -12,13 +12,14 @@ INVALID_CREDENTIALS = "Invalid email or password"
 
 
 class AuthService:
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: Session, password_rounds: int = 12) -> None:
         self._session = session
+        self._password_rounds = password_rounds
 
     def register(self, *, email: str, password: str, name: str) -> User:
         if self._find_by_email(email) is not None:
             raise ConflictError("Email is already registered")
-        user = User(email=email, name=name, password_hash=hash_password(password), role=Role.USER)
+        user = self._new_user(email=email, password=password, name=name, role=Role.USER)
         self._session.add(user)
         try:
             self._session.commit()
@@ -42,9 +43,13 @@ class AuthService:
         if self._find_by_email(email) is not None:
             return
         self._session.add(
-            User(email=email, name=name, password_hash=hash_password(password), role=Role.ADMIN)
+            self._new_user(email=email, password=password, name=name, role=Role.ADMIN)
         )
         self._session.commit()
+
+    def _new_user(self, *, email: str, password: str, name: str, role: Role) -> User:
+        password_hash = hash_password(password, self._password_rounds)
+        return User(email=email, name=name, password_hash=password_hash, role=role)
 
     def _find_by_email(self, email: str) -> User | None:
         return self._session.scalar(select(User).where(User.email == email))
