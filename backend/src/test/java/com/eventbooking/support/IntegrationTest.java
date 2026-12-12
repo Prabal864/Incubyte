@@ -2,6 +2,7 @@ package com.eventbooking.support;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.eventbooking.repository.BookingRepository;
 import com.eventbooking.repository.EventRepository;
 import com.eventbooking.repository.UserRepository;
 import com.eventbooking.service.AdminBootstrap;
@@ -43,11 +44,13 @@ public abstract class IntegrationTest {
     @Autowired protected MutableClock clock;
     @Autowired private UserRepository userRepository;
     @Autowired private EventRepository eventRepository;
+    @Autowired private BookingRepository bookingRepository;
     @Autowired private AdminBootstrap adminBootstrap;
 
     @BeforeEach
     protected void resetState() {
         clock.reset();
+        bookingRepository.deleteAll();
         eventRepository.deleteAll();
         userRepository.deleteAll();
         adminBootstrap.ensureAdmin();
@@ -120,5 +123,16 @@ public abstract class IntegrationTest {
 
     protected long createEventId(String adminToken, Map<String, Object> overrides) throws Exception {
         return createEvent(adminToken, overrides).get("id").asLong();
+    }
+
+    // ---------- Booking helpers ----------
+
+    protected ResultActions bookTickets(String token, long eventId, Object tickets) throws Exception {
+        return call(HttpMethod.POST, "/api/events/" + eventId + "/book", Map.of("tickets", tickets), token);
+    }
+
+    /** Current seat count for an event, read with a freshly issued admin token. */
+    protected int seatsAvailable(long eventId) throws Exception {
+        return Integer.parseInt(read(call(HttpMethod.GET, "/api/events/" + eventId, null, adminToken()), "$.seatsAvailable"));
     }
 }
