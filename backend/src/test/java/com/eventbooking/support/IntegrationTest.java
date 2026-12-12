@@ -1,9 +1,14 @@
 package com.eventbooking.support;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.eventbooking.repository.EventRepository;
 import com.eventbooking.repository.UserRepository;
 import com.eventbooking.service.AdminBootstrap;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,11 +42,13 @@ public abstract class IntegrationTest {
     @Autowired protected ObjectMapper json;
     @Autowired protected MutableClock clock;
     @Autowired private UserRepository userRepository;
+    @Autowired private EventRepository eventRepository;
     @Autowired private AdminBootstrap adminBootstrap;
 
     @BeforeEach
     protected void resetState() {
         clock.reset();
+        eventRepository.deleteAll();
         userRepository.deleteAll();
         adminBootstrap.ensureAdmin();
     }
@@ -87,5 +94,31 @@ public abstract class IntegrationTest {
 
     protected String adminToken() throws Exception {
         return login(ADMIN_EMAIL, ADMIN_PASSWORD);
+    }
+
+    // ---------- Event helpers ----------
+
+    /** A valid event creation payload (starts well after the test clock), with optional overrides. */
+    protected static Map<String, Object> eventPayload(Map<String, Object> overrides) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("code", "ROCK-2030");
+        payload.put("name", "Rock Night");
+        payload.put("venue", "Jawaharlal Nehru Stadium, Delhi");
+        payload.put("category", "concert");
+        payload.put("startsAt", "2030-03-01T19:30:00+05:30");
+        payload.put("ticketPrice", "1499.50");
+        payload.put("seatsAvailable", 100);
+        payload.putAll(overrides);
+        return payload;
+    }
+
+    protected JsonNode createEvent(String adminToken, Map<String, Object> overrides) throws Exception {
+        ResultActions result = call(HttpMethod.POST, "/api/events", eventPayload(overrides), adminToken);
+        String body = result.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return json.readTree(body);
+    }
+
+    protected long createEventId(String adminToken, Map<String, Object> overrides) throws Exception {
+        return createEvent(adminToken, overrides).get("id").asLong();
     }
 }
