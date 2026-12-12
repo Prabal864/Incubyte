@@ -1,6 +1,7 @@
 package com.eventbooking.controller;
 
 import com.eventbooking.domain.EventCategory;
+import com.eventbooking.dto.AddSeatsRequest;
 import com.eventbooking.dto.CreateEventRequest;
 import com.eventbooking.dto.EventResponse;
 import com.eventbooking.dto.EventSearchCriteria;
@@ -67,6 +68,11 @@ public class EventController {
     @PutMapping("/{id}")
     public EventResponse update(@PathVariable long id, @Valid @RequestBody UpdateEventRequest request) {
         return EventResponse.from(eventService.update(id, request));
+    }
+
+    @PostMapping("/{id}/add-seats")
+    public EventResponse addSeats(@PathVariable long id, @Valid @RequestBody AddSeatsRequest request) {
+        return EventResponse.from(eventService.addSeats(id, request.seats()));
     }
 
     @DeleteMapping("/{id}")

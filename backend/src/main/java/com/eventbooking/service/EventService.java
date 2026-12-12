@@ -7,6 +7,7 @@ import com.eventbooking.dto.UpdateEventRequest;
 import com.eventbooking.exception.BadRequestException;
 import com.eventbooking.exception.ConflictException;
 import com.eventbooking.exception.NotFoundException;
+import com.eventbooking.repository.BookingRepository;
 import com.eventbooking.repository.EventRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -25,13 +26,16 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class EventService {
 
+    static final int MAX_TOTAL_SEATS = 1_000_000;
     private static final Sort UPCOMING_ORDER = Sort.by("startsAt", "id");
 
     private final EventRepository eventRepository;
+    private final BookingRepository bookingRepository;
     private final Clock clock;
 
-    public EventService(EventRepository eventRepository, Clock clock) {
+    public EventService(EventRepository eventRepository, BookingRepository bookingRepository, Clock clock) {
         this.eventRepository = eventRepository;
+        this.bookingRepository = bookingRepository;
         this.clock = clock;
     }
 
@@ -138,9 +142,25 @@ public class EventService {
         }
     }
 
+    /** Adds capacity with a single atomic UPDATE so it cannot clash with concurrent bookings. */
+    @Transactional
+    public Event addSeats(long id, int seats) {
+        Event event = get(id);
+        if ((long) event.getSeatsAvailable() + seats > MAX_TOTAL_SEATS) {
+            throw new BadRequestException("seats: total seats cannot exceed " + MAX_TOTAL_SEATS);
+        }
+        eventRepository.incrementSeats(id, seats);
+        return get(id);
+    }
+
+    /** Events with bookings are kept so customers' booking history is never silently lost. */
     @Transactional
     public void delete(long id) {
-        eventRepository.delete(get(id));
+        Event event = get(id);
+        if (bookingRepository.existsByEventId(id)) {
+            throw new ConflictException("Event has bookings and cannot be deleted");
+        }
+        eventRepository.delete(event);
     }
 
     // ----- internals -----
