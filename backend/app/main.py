@@ -9,6 +9,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import Settings, get_settings
 from app.database import Database
 from app.errors import register_error_handlers
+from app.routers import auth
+from app.services.auth_service import AuthService
+
+
+def _seed_admin(settings: Settings, database: Database) -> None:
+    if not (settings.admin_email and settings.admin_password):
+        return
+    with database.session_factory() as session:
+        AuthService(session).ensure_admin(
+            email=settings.admin_email,
+            password=settings.admin_password,
+            name=settings.admin_name,
+        )
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -18,6 +31,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         database.create_schema()
+        _seed_admin(settings, database)
         yield
         database.dispose()
 
@@ -33,6 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
     register_error_handlers(app)
+    app.include_router(auth.router)
 
     @app.get("/api/health", tags=["health"])
     def health() -> dict[str, str]:
