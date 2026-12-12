@@ -1,6 +1,7 @@
 package com.eventbooking.security;
 
 import com.eventbooking.config.AppProperties;
+import com.eventbooking.repository.UserRepository;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,6 +16,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -26,6 +28,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
+            JwtService jwtService,
+            UserRepository userRepository,
             RestAuthenticationEntryPoint entryPoint,
             RestAccessDeniedHandler accessDeniedHandler)
             throws Exception {
@@ -42,7 +46,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/events/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/events/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/events/*/add-seats").hasRole("ADMIN")
-                        .anyRequest().authenticated());
+                        .anyRequest().authenticated())
+                .addFilterBefore(
+                        new JwtAuthenticationFilter(jwtService, userRepository),
+                        UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 
