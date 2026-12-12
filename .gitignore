@@ -22,3 +22,13 @@ coverage/
 .idea/
 .vscode/
 .DS_Store
+
+# Java / Maven
+target/
+*.class
+*.log
+
+# Local H2 database files
+data/
+*.mv.db
+*.trace.db
