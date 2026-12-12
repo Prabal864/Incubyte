@@ -1,0 +1,25 @@
+[project]
+name = "event-ticket-booking-api"
+version = "0.1.0"
+description = "REST API for the Event Ticket Booking System kata"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N"]
+ignore = ["B008"]  # FastAPI's Depends() in defaults is idiomatic
