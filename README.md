@@ -6,9 +6,9 @@ A full-stack event ticket booking app built as a TDD kata.
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, React Router.
 
 > **Verification status.**
-> Frontend: 113 tests pass, `tsc` is clean and the production build succeeds.
+> Frontend: 118 tests pass, `tsc` is clean and the production build succeeds.
 > Backend: `mvn verify` on JDK 21 passes (101 tests, 0 failures), see [Test report](#test-report).
-> Not yet done: a manual end-to-end session of the two apps together, and screenshots from one (the current ones use a mocked API).
+> Not yet done: a manual end-to-end session of the two apps together, and screenshots from one (the current ones use a mocked API and were retaken after the UI refresh).
 
 ## Contents
 
@@ -127,9 +127,9 @@ Status codes: 400 validation, 401 unauthenticated, 403 forbidden, 404 not found,
 Run from `frontend/` with `npm run test:coverage`:
 
 ```
-Test Files  14 passed (14)
-     Tests  113 passed (113)
-Coverage:   statements 93.87%  branches 89.13%  functions 89.10%  lines 96.67%
+Test Files  15 passed (15)
+     Tests  118 passed (118)
+Coverage:   statements 94.21%  branches 89.48%  functions 90%  lines 96.86%
 ```
 
 `npx tsc --noEmit -p .` reports no errors, and `npm run build` succeeds.
