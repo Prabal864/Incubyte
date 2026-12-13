@@ -32,6 +32,16 @@ async function fillNewEvent(form: HTMLElement) {
 }
 
 describe("AdminPage", () => {
+  it("summarises the listed events, seats and fully booked events", async () => {
+    vi.mocked(eventsApi.list).mockResolvedValue([rock, makeEvent({ id: 2, code: "SOLD", name: "Hamlet", seatsAvailable: 0 })]);
+    renderWithProviders(<AdminPage />);
+
+    const stat = async (label: string) => (await screen.findByText(label)).parentElement as HTMLElement;
+    expect(await stat("Events listed")).toHaveTextContent("2");
+    expect(await stat("Seats available")).toHaveTextContent("10");
+    expect(await stat("Fully booked")).toHaveTextContent("1");
+  });
+
   it("lists events with their capacity", async () => {
     renderWithProviders(<AdminPage />);
 

@@ -28,6 +28,23 @@ beforeEach(() => {
 });
 
 describe("BookDialog", () => {
+  it("steps the ticket count with the plus and minus buttons within the seats available", async () => {
+    setup();
+    const input = screen.getByLabelText("Number of tickets");
+
+    expect(screen.getByRole("button", { name: "Fewer tickets" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "More tickets" }));
+    await userEvent.click(screen.getByRole("button", { name: "More tickets" }));
+    expect(input).toHaveValue(3);
+    expect(screen.getByTestId("total")).toHaveTextContent("₹4,500.00");
+
+    await userEvent.click(screen.getByRole("button", { name: "Fewer tickets" }));
+    expect(input).toHaveValue(2);
+
+    await enterTickets("10");
+    expect(screen.getByRole("button", { name: "More tickets" })).toBeDisabled();
+  });
+
   it("starts with one ticket and shows the running total", async () => {
     setup();
 
