@@ -5,9 +5,10 @@ A full-stack event ticket booking app built as a TDD kata.
 - **Backend:** Java 21, Spring Boot 3.5, Spring Data JPA, Spring Security (stateless JWT). H2 file database by default, PostgreSQL supported.
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, React Router.
 
-> **Verification status (read this first).**
-> The **frontend** was built and verified in the authoring environment: 113 tests pass, `tsc` is clean and the production build succeeds.
-> The **Spring Boot backend was written and committed without ever being compiled or run**, because Maven Central was unreachable from that environment. Its tests are written but **have not been executed**. Run `cd backend && mvn verify` before relying on it, and paste the real output into [Test report](#test-report).
+> **Verification status.**
+> Frontend: 113 tests pass, `tsc` is clean and the production build succeeds.
+> Backend: `mvn verify` on JDK 21 passes (101 tests, 0 failures), see [Test report](#test-report).
+> Not yet done: a manual end-to-end session of the two apps together, and screenshots from one (the current ones use a mocked API).
 
 ## Contents
 
@@ -125,23 +126,18 @@ Coverage:   statements 93.87%  branches 89.13%  functions 89.10%  lines 96.67%
 
 Covered: formatting, bookability, validation, API client and endpoints, auth context, event card, booking dialog, sign-in, registration, events page (search, reset, booking flow), My Bookings (cancel flow) and admin page (create, edit, delete, add seats), plus routing and guards.
 
-### Backend (NOT executed)
+### Backend (executed)
 
-Integration tests live in `backend/src/test/java/com/eventbooking` and use MockMvc against a real H2 database: auth, events CRUD and authorization, search, booking and cancellation rules, and a concurrency test (12 threads competing for 5 seats).
-
-They have **not been run**. To run them and generate the JaCoCo report:
-
-```bash
-cd backend && mvn verify      # report: backend/target/site/jacoco/index.html
-```
-
-Paste the actual results here once run:
+Run from `backend/` on JDK 21 with `mvn verify` (build succeeds, JaCoCo report in `backend/target/site/jacoco/index.html`):
 
 ```
-(pending: results from `mvn verify`)
+Test suites: 19    Tests: 101    Failures: 0    Errors: 0    Skipped: 0
+Coverage:    instructions 93.9%   branches 81.5%   lines 92.5%   methods 92.0%
 ```
 
-Known risks in the unexecuted backend: the concurrency test depends on H2's row-locking behaviour and may need its timeouts tuned. Some Jackson record-binding and error-message assertions were reasoned about rather than observed.
+The integration tests use MockMvc against a real H2 database and cover auth, events CRUD and authorization, search, booking and cancellation rules, and a concurrency test (12 threads competing for 5 seats, never oversold).
+
+The first run had two failures. Both were test mistakes, not API defects: the "started event" tests did not set `seatsAvailable` and so used the helper's default of 100 while asserting 10 and 8. The tests now set it explicitly (commit `test: pin seat count in the started-event booking and cancel tests`).
 
 ## Screenshots
 
@@ -175,9 +171,9 @@ These screenshots show the real frontend running in headless Chromium. **The API
 - Some early Python tests passed for the wrong reason (a 404), so the assertions were tightened.
 - `tsc` caught a type bug in the `Bookability` union and a missing Node type. Both were fixed.
 - A test helper typed empty strings, which `user-event` rejects. The test helper was fixed, not the implementation.
-- The backend could not be compiled in the authoring environment. That limitation is stated plainly above instead of being papered over.
+- The backend could not be compiled in the authoring environment (Maven Central was unreachable), so it was written unverified and committed as such. It was then built and tested locally with `mvn verify`; the only failures were two wrong expectations in the tests, fixed in a follow-up commit.
 
-**Reflection.** AI sped up scaffolding and test writing considerably. The value of TDD was highest on the seat-integrity and cancellation rules. The main risk is confident-looking code that has never run, which is why the unverified backend is flagged rather than described as working.
+**Reflection.** AI sped up scaffolding and test writing considerably. The value of TDD was highest on the seat-integrity and cancellation rules. The main risk is confident-looking code that has never run, so the backend was not described as working until it had actually passed `mvn verify`.
 
 The unedited AI chat exports belong in [`prompts/`](prompts/). Add them before submitting. They are not included automatically.
 
