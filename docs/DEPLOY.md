@@ -17,7 +17,7 @@ Without `DATABASE_URL` the app uses a file-backed H2 database. On hosts with an 
 
 ## 2. Frontend (Netlify)
 
-Import the repo. `frontend/netlify.toml` already sets the base directory, build command, publish directory and the SPA redirect. Add one environment variable before building:
+Import the repo and set the Base directory to `frontend`. `frontend/netlify.toml` then sets the build command, publish directory and the SPA redirect (`frontend/public/_redirects` repeats the redirect). Add one environment variable before building:
 
 `VITE_API_BASE_URL=https://<your-backend-host>` (no trailing slash)
 
