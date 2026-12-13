@@ -45,7 +45,7 @@ export function SearchFilters({ onSearch, onReset }: SearchFiltersProps) {
       onSubmit={submit}
       noValidate
       aria-label="Search events"
-      className="mb-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+      className="mb-8 rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-5"
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <TextField label="Name" value={values.name} onChange={set("name")} placeholder="Event name" />
@@ -62,8 +62,10 @@ export function SearchFilters({ onSearch, onReset }: SearchFiltersProps) {
           <TextField label="Min price" type="number" inputMode="decimal" min={0} value={values.minPrice} onChange={set("minPrice")} error={errors.price} />
           <TextField label="Max price" type="number" inputMode="decimal" min={0} value={values.maxPrice} onChange={set("maxPrice")} />
         </div>
-        <TextField label="From date" type="date" value={values.dateFrom} onChange={set("dateFrom")} error={errors.dates} />
-        <TextField label="To date" type="date" value={values.dateTo} onChange={set("dateTo")} />
+        <div className="grid grid-cols-2 gap-3">
+          <TextField label="From date" type="date" value={values.dateFrom} onChange={set("dateFrom")} error={errors.dates} />
+          <TextField label="To date" type="date" value={values.dateTo} onChange={set("dateTo")} />
+        </div>
         <div className="flex items-end gap-3 sm:col-span-2">
           <Button type="submit">Search</Button>
           <Button variant="secondary" onClick={reset}>

@@ -1,16 +1,17 @@
+import { categoryStyle } from "../lib/category";
 import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
 
 const controlClasses =
-  "block w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition " +
+  "block w-full rounded-xl border bg-white px-3.5 py-2.5 text-base text-ink sm:text-sm outline-none transition " +
   "placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 disabled:bg-slate-100";
 
 type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700 disabled:bg-brand-600/50",
-  secondary: "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:text-slate-400",
+  primary: "bg-brand-600 text-white hover:bg-brand-700 disabled:bg-slate-200 disabled:text-slate-500",
+  secondary: "border border-line bg-white text-slate-700 hover:bg-brand-50 hover:text-brand-700 disabled:text-slate-400",
   danger: "bg-rose-600 text-white shadow-sm hover:bg-rose-700 disabled:bg-rose-600/50",
-  ghost: "text-slate-600 hover:bg-slate-100 disabled:text-slate-400",
+  ghost: "text-slate-600 hover:bg-brand-50 disabled:text-slate-400",
 };
 
 export function Button({
@@ -22,7 +23,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed ${variants[variant]} ${className}`}
       {...props}
     />
   );
@@ -126,7 +127,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{title}</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h1>
         {subtitle ? <p className="mt-1 text-slate-600">{subtitle}</p> : null}
       </div>
       {action}
@@ -136,25 +137,16 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+    <div className="rounded-2xl border border-dashed border-brand-100 bg-white px-6 py-14 text-center">
       <p className="text-lg font-semibold text-slate-800">{title}</p>
       {children ? <div className="mt-3 text-slate-600">{children}</div> : null}
     </div>
   );
 }
 
-const categoryStyles: Record<string, string> = {
-  concert: "bg-fuchsia-100 text-fuchsia-700",
-  conference: "bg-sky-100 text-sky-700",
-  sports: "bg-emerald-100 text-emerald-700",
-  theatre: "bg-amber-100 text-amber-800",
-  comedy: "bg-orange-100 text-orange-700",
-  other: "bg-slate-200 text-slate-700",
-};
-
 export function CategoryBadge({ category }: { category: string }) {
   return (
-    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${categoryStyles[category] ?? categoryStyles.other}`}>
+    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${categoryStyle(category).badge}`}>
       {category}
     </span>
   );

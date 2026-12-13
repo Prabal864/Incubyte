@@ -8,6 +8,26 @@ import { Button, CategoryBadge, EmptyState, ErrorAlert, Loading, PageHeader, Suc
 import { errorMessage } from "../lib/errors";
 import { formatDateTime, formatPrice } from "../lib/format";
 
+function Stats({ events }: { events: EventItem[] }) {
+  const seats = events.reduce((total, event) => total + event.seatsAvailable, 0);
+  const soldOut = events.filter((event) => event.seatsAvailable === 0).length;
+  const items = [
+    { label: "Events listed", value: events.length },
+    { label: "Seats available", value: seats.toLocaleString("en-IN") },
+    { label: "Fully booked", value: soldOut },
+  ];
+  return (
+    <dl className="grid grid-cols-3 gap-3">
+      {items.map((item) => (
+        <div key={item.label} className="rounded-2xl border border-line bg-white p-4 shadow-sm">
+          <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{item.label}</dt>
+          <dd className="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 type Dialog =
   | { kind: "create" }
   | { kind: "edit"; event: EventItem }
@@ -69,6 +89,7 @@ export function AdminPage() {
         action={<Button onClick={() => setDialog({ kind: "create" })}>New event</Button>}
       />
       <div className="space-y-4">
+        {events !== null && events.length > 0 ? <Stats events={events} /> : null}
         {notice ? <SuccessNotice onDismiss={() => setNotice(null)}>{notice}</SuccessNotice> : null}
         {error ? (
           <div className="space-y-3">
@@ -82,9 +103,9 @@ export function AdminPage() {
         {events !== null && events.length === 0 ? <EmptyState title="No upcoming events yet." /> : null}
 
         {events !== null && events.length > 0 ? (
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+          <div className="overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
+            <table className="min-w-full divide-y divide-line text-left text-sm">
+              <thead className="bg-brand-50 text-xs font-semibold uppercase tracking-wide text-brand-700">
                 <tr>
                   <th scope="col" className="px-4 py-3">Code</th>
                   <th scope="col" className="px-4 py-3">Event</th>
@@ -96,10 +117,10 @@ export function AdminPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {events.map((event) => (
-                  <tr key={event.id} className="hover:bg-slate-50">
+                  <tr key={event.id} className="hover:bg-ground">
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">{event.code}</td>
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900">{event.name}</p>
+                      <p className="font-semibold text-ink">{event.name}</p>
                       <p className="flex items-center gap-2 text-xs text-slate-500">
                         {event.venue} <CategoryBadge category={event.category} />
                       </p>
@@ -115,7 +136,7 @@ export function AdminPage() {
                         <Button variant="secondary" onClick={() => setDialog({ kind: "edit", event })} aria-label={`Edit ${event.name}`}>
                           Edit
                         </Button>
-                        <Button variant="ghost" className="text-rose-600 hover:bg-rose-50" onClick={() => setDialog({ kind: "delete", event })} aria-label={`Delete ${event.name}`}>
+                        <Button variant="ghost" className="text-rose-700! hover:bg-rose-50" onClick={() => setDialog({ kind: "delete", event })} aria-label={`Delete ${event.name}`}>
                           Delete
                         </Button>
                       </div>

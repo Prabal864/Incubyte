@@ -28,7 +28,7 @@ export function Modal({ title, role = "dialog", onClose, children }: ModalProps)
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 p-4 backdrop-blur-sm sm:items-center"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -37,9 +37,9 @@ export function Modal({ title, role = "dialog", onClose, children }: ModalProps)
         role={role}
         aria-modal="true"
         aria-labelledby={titleId}
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 shadow-xl sm:p-8"
       >
-        <h2 id={titleId} className="text-lg font-bold text-slate-900">
+        <h2 id={titleId} className="font-display text-xl font-bold text-ink">
           {title}
         </h2>
         {children}
