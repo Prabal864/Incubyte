@@ -128,7 +128,7 @@ class BookingControllerTest extends IntegrationTest {
 
         @Test
         void rejectsBookingAnEventThatHasAlreadyStarted() throws Exception {
-            long soon = createEventId(admin, Map.of("code", "SOON", "startsAt", "2030-01-20T10:00:00Z"));
+            long soon = createEventId(admin, Map.of("code", "SOON", "startsAt", "2030-01-20T10:00:00Z", "seatsAvailable", 10));
             clock.advance(Duration.ofDays(6)); // 2030-01-21
             String freshToken = loginUser("alice@example.com");
 
@@ -238,7 +238,7 @@ class BookingControllerTest extends IntegrationTest {
 
         @Test
         void cannotBeCancelledOnceTheEventHasStarted() throws Exception {
-            long soon = createEventId(admin, Map.of("code", "SOON", "startsAt", "2030-01-20T10:00:00Z"));
+            long soon = createEventId(admin, Map.of("code", "SOON", "startsAt", "2030-01-20T10:00:00Z", "seatsAvailable", 10));
             long bookingId = Long.parseLong(read(bookTickets(alice, soon, 2), "$.id"));
             clock.advance(Duration.ofDays(6));
             String freshToken = loginUser("alice@example.com");
