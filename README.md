@@ -77,6 +77,16 @@ Optional environment variables: `VITE_PROXY_TARGET` (dev proxy target) and `VITE
 
 Other scripts: `npm run build`, `npm run typecheck`, `npm test`, `npm run test:coverage`.
 
+### Sample data
+
+With the backend running and the admin seeded (see above), load demo data through the real API:
+
+```bash
+node scripts/seed-sample-data.mjs     # Node 18+
+```
+
+It creates 11 upcoming events across all categories (including one that is almost sold out, one that sells out, a free one, and one starting in a few hours), two demo users (`asha@example.com`, `rohan@example.com`, password `Demo@12345`) and a few bookings, one of them cancelled. Event dates are relative to the current time, so the data is always upcoming. Re-running is safe: existing events and users are skipped and bookings are not duplicated. Override the target with `API_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` or `DEMO_PASSWORD`.
+
 ## API
 
 All errors use one envelope: `{"error": {"code": "...", "message": "...", "details": [{"field": "...", "message": "..."}]}}`.
