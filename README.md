@@ -169,7 +169,13 @@ These screenshots show the real frontend running in headless Chromium. **The API
 - Wrote the README draft.
 - Generated the screenshots with a Playwright script against a mocked API.
 
-**How it was used.** Work followed red, green, refactor. Each RED commit contains only tests, and I confirmed they failed before writing code. Each GREEN commit adds the minimum implementation. Every AI-assisted commit carries a `Co-authored-by:` trailer.
+**How it was used.** Work followed red, green, refactor where it could be checked, with some exceptions:
+- Frontend slices and the early Python slice: each RED commit contains only tests, and they were run and seen failing before the GREEN commit added the minimum implementation.
+- Spring Boot backend: the tests were written before the implementation, but the authoring environment could not compile or run Java, so they were never seen failing. They were first run on JDK 21 locally, after the code was written.
+- UI refresh (the last three feature commits): the code was written first and the tests after. The commits were then split into test-first order, and the RED state was verified by running the new tests without the implementation. Styling itself is not covered by unit tests.
+- There is only one dedicated refactor commit, and the backend GREEN commits each cover a whole slice, not one behaviour.
+
+Every AI-assisted commit carries a `Co-authored-by:` trailer.
 
 **What I decided or changed.**
 - Chose Spring Boot for the backend. The agent had first built a Python/FastAPI version, which was discarded, so it remains in early git history.
